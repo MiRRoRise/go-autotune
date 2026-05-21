@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><title>go-autotune</title>
+<meta charset="utf-8">
+<style>
+body { font-family: monospace; max-width: 600px; margin: 20px auto; }
+.metric { padding: 8px; border-bottom: 1px solid #eee; }
+.val { font-weight: bold; color: #0366d6; }
+</style>
+</head><body>
+<h1>go-autotune Dashboard</h1>
+<div class="metric">Avg Latency: <span class="val" id="latency">0</span> ms</div>
+<div class="metric">P99 Latency: <span class="val" id="p99">0</span> ms</div>
+<div class="metric">Workers: <span class="val" id="workers">0</span></div>
+<div class="metric">Queue: <span class="val" id="queue">0</span></div>
+<div class="metric">Goroutines: <span class="val" id="goroutines">0</span></div>
+<div class="metric">Total Requests: <span class="val" id="requests">0</span></div>
+<p><a href="/metrics">Raw JSON (metrics)</a> | <a href="/stats">Stats</a></p>
+<script>
+function connect() {
+    var ws = new WebSocket("ws://" + location.host + "/ws");
+    ws.onmessage = function(e) {
+        var d = JSON.parse(e.data);
+        
+        document.getElementById("latency").innerText = (d.avg_latency_ms || 0).toFixed(2);
+		document.getElementById("p99").innerText = (d.p99_latency_ms || 0).toFixed(2);
+		document.getElementById("workers").innerText = d.workers || 0;
+		document.getElementById("queue").innerText = d.queue_len || 0;
+		document.getElementById("goroutines").innerText = d.goroutines || 0;
+		document.getElementById("requests").innerText = d.request_count || 0;
+    };
+    ws.onclose = function() { setTimeout(connect, 1000); };
+}
+connect();
+</script>
+</body></html>

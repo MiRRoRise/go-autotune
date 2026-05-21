@@ -1,0 +1,22 @@
+pool:
+  initial_workers: 2
+  min_workers: 2
+  max_workers: 50
+  queue_size: 2000
+
+controller:
+  type: rule  # pid или rule
+  pid:
+    target_latency_ms: 80
+    kp: 0.8
+    ki: 0.05
+    kd: 0.3
+  rule:
+    upper_threshold_ms: 100
+    lower_threshold_ms: 40
+
+tuner:
+  interval_ms: 500
+
+server:
+  port: 8080
